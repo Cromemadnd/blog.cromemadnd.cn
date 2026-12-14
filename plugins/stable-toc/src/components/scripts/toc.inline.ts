@@ -1,7 +1,7 @@
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     const slug = entry.target.id
-    const tocEntryElements = document.querySelectorAll(`a[data-for="${slug}"]`)
+    const tocEntryElements = document.querySelectorAll(`a[data-for="${CSS.escape(slug)}"]`)
     const windowHeight = entry.rootBounds?.height
     if (windowHeight && tocEntryElements.length > 0) {
       if (entry.boundingClientRect.y < windowHeight) {
@@ -29,7 +29,7 @@ function setupToc() {
   for (const toc of tocElements) {
     const button = toc.querySelector(".toc-header")
     const content = toc.querySelector(".toc-content")
-    if (!button || !content) return
+    if (!button || !content) continue
     button.addEventListener("click", toggleToc)
     const cleanup = () => button.removeEventListener("click", toggleToc)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -40,7 +40,8 @@ function setupToc() {
   }
 }
 
-function handleNavOrRender() {
+function handleNavOrRender(e?: Event) {
+  if ((e as CustomEvent)?.detail?.synthetic) return
   setupToc()
 
   // update toc entry highlighting

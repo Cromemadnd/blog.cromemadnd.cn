@@ -43,7 +43,10 @@ export default ((userOpts?: Partial<SearchOptions>) => {
           </svg>
           <p>{i18n(locale).components.search.title}</p>
         </button>
-        <div class="search-container">
+        <dialog
+          class="search-container"
+          aria-label={i18n(locale).components.search.title}
+        >
           <div class="search-space">
             <input
               autocomplete="off"
@@ -59,7 +62,7 @@ export default ((userOpts?: Partial<SearchOptions>) => {
               data-field-priority={JSON.stringify(opts.fieldPriority)}
             ></div>
           </div>
-        </div>
+        </dialog>
       </div>
     );
   };

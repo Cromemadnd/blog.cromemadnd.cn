@@ -27,7 +27,8 @@
     "static:preview": "wrangler dev --config apps/static/wrangler.jsonc",
     "static:test": "node --test scripts/static-publisher/*.test.mjs",
     "static:check": "tsc --noEmit -p tsconfig.static.json",
-    "static:bench": "node scripts/benchmark-static.mjs"
+    "static:bench": "node scripts/benchmark-static.mjs",
+    "plugins:build": "node plugins/build.mjs"
   },
   "engines": {
     "npm": ">=10.9.2",
@@ -62,6 +63,7 @@
     "mdast-util-to-string": "^4.0.0",
     "micromorph": "^0.4.5",
     "minimatch": "^10.1.1",
+    "octagonal-wheels": "^0.1.57",
     "preact": "^10.28.2",
     "preact-render-to-string": "^6.6.5",
     "pretty-bytes": "^7.1.0",
@@ -92,10 +94,18 @@
     "@types/ws": "^8.18.1",
     "@types/yargs": "^17.0.35",
     "esbuild": "^0.27.2",
+    "flexsearch": "0.8.212",
+    "hast-util-to-html": "^9.0.7",
     "prettier": "^3.8.1",
+    "satori": "^0.65.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "wrangler": "^4.152.0"
   },
-  "packageManager": "pnpm@10.11.1"
+  "packageManager": "pnpm@10.11.1",
+  "pnpm": {
+    "overrides": {
+      "style-to-js": "^1.1.16"
+    }
+  }
 }

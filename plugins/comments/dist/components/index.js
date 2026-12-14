@@ -1,13 +1,13 @@
 import { createRequire as __createRequire } from "node:module";
 const require = __createRequire(import.meta.url);
 
-// node_modules/@quartz-community/utils/dist/lang.js
+// node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/lang.js
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
 // plugins/comments/src/components/scripts/comments.inline.ts
-var comments_inline_default = 'var c="https://giscus.app",l=`${c}/client.js`,i=(e,n)=>e==="dark"?n.dataset.darkTheme??"dark":e==="light"?n.dataset.lightTheme??"light":e,d=(e,n)=>`${(e.dataset.themeUrl??`${c}/themes`).replace(/\\/+$/,"")}/${n}.css`,r=[],h=()=>{for(let s of r)s();r=[];let e=document.querySelector("#comments");if(!e)return;e.innerHTML="";let n=document.documentElement.getAttribute("saved-theme")??"dark",m=d(e,i(n,e)),t=document.createElement("script");t.src=l,t.async=!0,t.crossOrigin="anonymous";for(let[s,a]of Object.entries(e.dataset))a!==void 0&&(t.dataset[s]=a);t.dataset.loading="lazy",t.dataset.emitMetadata="0",t.dataset.theme=m,e.appendChild(t);let o=s=>{let a=document.querySelector("iframe.giscus-frame");if(!a||!s.detail?.theme)return;let u=d(e,i(s.detail.theme,e));a.contentWindow?.postMessage({giscus:{setConfig:{theme:u}}},c)};document.addEventListener("themechange",o),r.push(()=>document.removeEventListener("themechange",o))};document.addEventListener("nav",h);\n';
+var comments_inline_default = 'var c="https://giscus.app",h=`${c}/client.js`,i=(n,e)=>n==="dark"?e.dataset.darkTheme??"dark":n==="light"?e.dataset.lightTheme??"light":n,d=(n,e)=>`${(n.dataset.themeUrl??`${c}/themes`).replace(/\\/+$/,"")}/${e}.css`,r=[],g=n=>{if(n?.detail?.synthetic)return;for(let s of r)s();r=[];let e=document.querySelector("#comments");if(!e)return;e.innerHTML="";let m=document.documentElement.getAttribute("saved-theme")??"dark",u=d(e,i(m,e)),t=document.createElement("script");t.src=h,t.async=!0,t.crossOrigin="anonymous";for(let[s,a]of Object.entries(e.dataset))a!==void 0&&(t.dataset[s]=a);t.dataset.loading="lazy",t.dataset.emitMetadata="0",t.dataset.theme=u,e.appendChild(t);let o=s=>{let a=document.querySelector("iframe.giscus-frame");if(!a||!s.detail?.theme)return;let l=d(e,i(s.detail.theme,e));a.contentWindow?.postMessage({giscus:{setConfig:{theme:l}}},c)};document.addEventListener("themechange",o),r.push(()=>document.removeEventListener("themechange",o))};document.addEventListener("nav",g);\n';
 
 // plugins/comments/src/components/Comments.tsx
 import { Fragment, jsx } from "preact/jsx-runtime";

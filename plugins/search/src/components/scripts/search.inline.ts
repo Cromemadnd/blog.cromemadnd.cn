@@ -143,14 +143,13 @@ async function setupSearch() {
   const searchElements = document.querySelectorAll(".search");
 
   for (const searchEl of Array.from(searchElements)) {
-    const container = searchEl.querySelector(".search-container") as HTMLElement | null;
+    const container = searchEl.querySelector(".search-container") as HTMLDialogElement | null;
     const searchButton = searchEl.querySelector(".search-button") as HTMLElement | null;
     const searchBar = searchEl.querySelector(".search-bar") as HTMLInputElement;
     const searchLayout = searchEl.querySelector(".search-layout");
 
     if (!container || !searchButton || !searchBar || !searchLayout) continue;
 
-    const sidebar = container.closest(".sidebar") as HTMLElement | null;
     const enablePreview = searchLayout.getAttribute("data-preview") === "true";
     const fieldPriorityAttr = searchLayout.getAttribute("data-field-priority");
     const fieldPriority: string[] = fieldPriorityAttr
@@ -173,18 +172,24 @@ async function setupSearch() {
       searchLayout.appendChild(preview);
     }
 
+    const searchSpace = searchBar.parentElement!;
+    searchSpace.querySelectorAll(":scope > .tag-suggestions, :scope > .ghost-text").forEach((el) =>
+      el.remove(),
+    );
+
     const tagDropdown = document.createElement("div");
     tagDropdown.className = "tag-suggestions";
     tagDropdown.setAttribute("role", "listbox");
     tagDropdown.setAttribute("aria-label", "Tag suggestions");
     tagDropdown.style.display = "none";
-    const searchSpace = searchBar.parentElement!;
     searchSpace.insertBefore(tagDropdown, searchBar.nextSibling);
+    addCleanup(() => tagDropdown.remove());
 
     const ghostText = document.createElement("span");
     ghostText.className = "ghost-text";
     ghostText.setAttribute("aria-hidden", "true");
     searchSpace.insertBefore(ghostText, searchBar.nextSibling);
+    addCleanup(() => ghostText.remove());
 
     let tagSuggestionIndex = -1;
     let filteredTags: string[] = [];
@@ -279,29 +284,49 @@ async function setupSearch() {
     let previewToken = 0;
     let previewDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const resetSearchContents = () => {
+      searchBar.value = "";
+      removeAllChildren(results!);
+      if (preview) removeAllChildren(preview);
+      searchLayout.classList.remove("display-results");
+      searchType = "basic";
+      currentHover = null;
+      hideTagDropdown();
+    };
+
     const hideSearch = () => {
       container.classList.remove("active");
-      if (sidebar) sidebar.style.zIndex = "";
       searchButton.setAttribute("aria-expanded", "false");
       searchBar.blur();
-      setTimeout(() => {
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        hideTimer = null;
         if (!container.classList.contains("active")) {
-          searchBar.value = "";
-          removeAllChildren(results!);
-          if (preview) removeAllChildren(preview);
-          searchLayout.classList.remove("display-results");
-          searchType = "basic";
-          currentHover = null;
-          hideTagDropdown();
+          if (typeof container.close === "function" && container.open) {
+            container.close();
+          }
+          resetSearchContents();
         }
-      }, 350);
+      }, 280);
       searchButton.focus();
     };
 
     const showSearch = (type: SearchType) => {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
       searchType = type;
-      if (sidebar) sidebar.style.zIndex = "9999";
-      container.classList.add("active");
+      if (typeof container.showModal === "function" && !container.open) {
+        container.showModal();
+      }
+      // Force one paint frame so opacity/transform enter transitions run cleanly
+      // after top-layer promotion.
+      requestAnimationFrame(() => {
+        container.classList.add("active");
+      });
       searchButton.setAttribute("aria-expanded", "true");
       searchBar.focus();
     };
@@ -431,7 +456,10 @@ async function setupSearch() {
       focusByIndex(currentIndex - 1);
     };
 
+    let searchToken = 0;
+
     const onType = async (e: Event) => {
+      const token = ++searchToken;
       const inputValue = (e.target as HTMLInputElement).value;
       currentSearchTerm = inputValue;
 
@@ -471,6 +499,8 @@ async function setupSearch() {
         searchResults = [];
       }
 
+      if (token !== searchToken) return;
+
       const getByField = (field: string): number[] => {
         const matched = searchResults.filter((x: any) => x.field === field);
         return matched.length === 0 ? [] : ([...matched[0].result] as number[]);
@@ -495,6 +525,7 @@ async function setupSearch() {
       const finalResults = filteredIds.map((id) => formatForDisplay(displayTerm, id));
 
       await displayResults(finalResults.slice(0, numSearchResults));
+      if (token !== searchToken) return;
       const resultElements = getResultElements();
       setFocus(resultElements[0] ?? null);
     };
@@ -537,6 +568,7 @@ async function setupSearch() {
         }
         if (e.key === "Escape") {
           e.preventDefault();
+          e.stopPropagation();
           hideTagDropdown();
           return;
         }
@@ -631,8 +663,33 @@ async function setupSearch() {
       tagDropdown.removeEventListener("mouseover", onTagDropdownMouseover);
     });
 
-    const cleanupEscapeHandler = registerEscapeHandler(container, hideSearch);
-    addCleanup(cleanupEscapeHandler);
+    const onDialogCancel = (e: Event) => {
+      e.preventDefault();
+      if (tagDropdownVisible) {
+        hideTagDropdown();
+        return;
+      }
+      hideSearch();
+    };
+    const onDialogBackdropClick = (e: MouseEvent) => {
+      if (e.target === container) {
+        hideSearch();
+      }
+    };
+    container.addEventListener("cancel", onDialogCancel);
+    container.addEventListener("click", onDialogBackdropClick);
+    addCleanup(() => {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      container.removeEventListener("cancel", onDialogCancel);
+      container.removeEventListener("click", onDialogBackdropClick);
+      container.classList.remove("active");
+      if (typeof container.close === "function" && container.open) {
+        container.close();
+      }
+    });
   }
 }
 
@@ -691,14 +748,13 @@ function highlightHTML(searchTerm: string, el: HTMLElement): string {
 
 function highlight(searchTerm: string, text: string, trim?: boolean): string {
   const tokenizedTerms = tokenizeTerm(searchTerm);
-  let tokenizedText = escapeHTML(text)
-    .split(/\s+/)
-    .filter((t) => t !== "");
+  let tokenizedText = text.split(/\s+/).filter((t) => t !== "");
+  const originalLength = tokenizedText.length;
 
   let startIndex = 0;
-  let endIndex = tokenizedText.length - 1;
+  let endIndex = originalLength - 1;
 
-  if (trim) {
+  if (trim && originalLength > 0) {
     const includesCheck = (tok: string) => {
       return tokenizedTerms.some((term) => tok.toLowerCase().startsWith(term.toLowerCase()));
     };
@@ -706,7 +762,7 @@ function highlight(searchTerm: string, text: string, trim?: boolean): string {
 
     let bestSum = 0;
     let bestIndex = 0;
-    for (let i = 0; i < Math.max(tokenizedText.length - contextWindowWords, 0); i++) {
+    for (let i = 0; i < Math.max(originalLength - contextWindowWords, 0); i++) {
       const window = occurrencesIndices.slice(i, i + contextWindowWords);
       const windowSum = window.reduce((total, cur) => total + (cur ? 1 : 0), 0);
       if (windowSum >= bestSum) {
@@ -716,26 +772,39 @@ function highlight(searchTerm: string, text: string, trim?: boolean): string {
     }
 
     startIndex = Math.max(bestIndex - contextWindowWords, 0);
-    endIndex = Math.min(startIndex + 2 * contextWindowWords, tokenizedText.length - 1);
-    tokenizedText = tokenizedText.slice(startIndex, endIndex);
+    endIndex = Math.min(startIndex + 2 * contextWindowWords, originalLength - 1);
+    tokenizedText = tokenizedText.slice(startIndex, endIndex + 1);
   }
 
-  const slice = tokenizedText
-    .map((tok) => {
-      let result = tok;
-      for (const searchTok of tokenizedTerms) {
-        if (tok.toLowerCase().includes(searchTok.toLowerCase())) {
-          const regex = new RegExp(searchTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-          result = tok.replace(regex, (match) => `<span class="highlight">${match}</span>`);
-          break;
+  const highlightToken = (rawTok: string): string => {
+    for (const searchTok of tokenizedTerms) {
+      if (rawTok.toLowerCase().includes(searchTok.toLowerCase())) {
+        const regex = new RegExp(searchTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+        let out = "";
+        let lastIndex = 0;
+        for (const match of rawTok.matchAll(regex)) {
+          const idx = match.index ?? 0;
+          if (idx > lastIndex) {
+            out += escapeHTML(rawTok.slice(lastIndex, idx));
+          }
+          out += `<span class="highlight">${escapeHTML(match[0])}</span>`;
+          lastIndex = idx + match[0].length;
         }
+        if (lastIndex < rawTok.length) {
+          out += escapeHTML(rawTok.slice(lastIndex));
+        }
+        return out;
       }
-      return result;
-    })
-    .join(" ");
+    }
+    return escapeHTML(rawTok);
+  };
+
+  const slice = tokenizedText.map(highlightToken).join(" ");
 
   return (
-    (startIndex === 0 ? "" : "...") + slice + (endIndex === tokenizedText.length - 1 ? "" : "...")
+    (startIndex === 0 ? "" : "...") +
+    slice +
+    (originalLength === 0 || endIndex >= originalLength - 1 ? "" : "...")
   );
 }
 
@@ -818,12 +887,21 @@ async function fetchContentIndex(): Promise<Record<string, Item>> {
 }
 
 let indexInitialized = false;
+let initIndexPromise: Promise<void> | null = null;
 
 async function initIndex() {
   if (indexInitialized) return;
-  contentData = await fetchContentIndex();
-  await fillDocument();
-  indexInitialized = true;
+  if (!initIndexPromise) {
+    initIndexPromise = (async () => {
+      contentData = await fetchContentIndex();
+      await fillDocument();
+      indexInitialized = true;
+    })().catch((err) => {
+      initIndexPromise = null;
+      throw err;
+    });
+  }
+  await initIndexPromise;
 }
 
 async function addContentIndexEntries(patch: Record<string, Item>): Promise<number> {
@@ -951,10 +1029,16 @@ function scrollToSearchTerm() {
   });
 }
 
-async function handleNavOrRender() {
+let navSetupToken = 0;
+
+async function handleNavOrRender(e?: Event) {
+  if ((e as CustomEvent)?.detail?.synthetic) return;
+  const token = ++navSetupToken;
   runCleanups();
   await initIndex();
+  if (token !== navSetupToken) return;
   await setupSearch();
+  if (token !== navSetupToken) return;
   scrollToSearchTerm();
 }
 

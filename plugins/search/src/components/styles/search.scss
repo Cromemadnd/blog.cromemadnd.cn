@@ -48,17 +48,28 @@
   position: fixed;
   contain: layout;
   z-index: var(--search-z-index, 999);
-  left: 0;
-  top: 0;
+  inset: 0;
   width: 100vw;
   height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   overflow-y: auto;
   display: none;
   backdrop-filter: blur(4px);
 }
 
+.search > .search-container::backdrop {
+  background: transparent;
+}
+
+.search > .search-container[open],
 .search > .search-container.active {
-  display: inline-block;
+  display: block;
 }
 
 .search > .search-container > .search-space {

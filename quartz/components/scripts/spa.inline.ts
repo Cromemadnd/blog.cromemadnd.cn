@@ -63,6 +63,7 @@ function stopLoading() {
 }
 
 let isNavigating = false
+let lastPathname = typeof window !== "undefined" ? window.location.pathname : ""
 let p: DOMParser
 async function _navigate(url: URL, isBack: boolean = false) {
   isNavigating = true
@@ -131,6 +132,7 @@ async function _navigate(url: URL, isBack: boolean = false) {
   if (!isBack) {
     history.pushState({}, "", url)
   }
+  lastPathname = window.location.pathname
 
   notifyNav(getFullSlug(window))
   delete announcer.dataset.persist
@@ -164,15 +166,23 @@ function createRouter() {
         const el = document.getElementById(decodeURIComponent(url.hash.substring(1)))
         el?.scrollIntoView()
         history.pushState({}, "", url)
+        lastPathname = window.location.pathname
         return
       }
 
       navigate(url, false)
     })
 
-    window.addEventListener("popstate", (event) => {
-      const { url } = getOpts(event) ?? {}
-      if (window.location.hash && window.location.pathname === url?.pathname) return
+    window.addEventListener("popstate", () => {
+      if (window.location.pathname === lastPathname) {
+        if (window.location.hash) {
+          const el = document.getElementById(decodeURIComponent(window.location.hash.substring(1)))
+          el?.scrollIntoView()
+        } else {
+          window.scrollTo({ top: 0 })
+        }
+        return
+      }
       navigate(new URL(window.location.toString()), true)
       return
     })

@@ -237,6 +237,7 @@ function renderTree(node, container, currentSlug, folderBehavior, savedState, pa
 }
 
 async function handleNavOrRender(e) {
+  if (e?.detail?.synthetic) return;
   const thisGeneration = ++currentRenderGeneration;
   try {
     console.log("[Explorer] Nav event received, generation:", thisGeneration);
@@ -261,8 +262,19 @@ async function handleNavOrRender(e) {
         continue;
       }
 
+      // Preserve the existing .overflow-end sentinel so OverflowList's
+      // IntersectionObserver stays attached to the same node, and move it
+      // to the end after rendering items.
+      const overflowEnd =
+        explorerUl.querySelector(":scope > .overflow-end") ||
+        (() => {
+          const li = document.createElement("li");
+          li.className = "overflow-end";
+          return li;
+        })();
+
       // Clear existing content
-      explorerUl.innerHTML = '<li class="overflow-end"></li>';
+      explorerUl.replaceChildren(overflowEnd);
 
       // Get data functions configuration
       const dataFns = explorer.dataset.dataFns;
@@ -278,14 +290,16 @@ async function handleNavOrRender(e) {
         console.log("[Explorer] Trie result:", trie ? "success" : "null");
         if (trie && trie.children && trie.children.length > 0) {
           // Clear again before rendering to ensure clean state
-          explorerUl.innerHTML = '<li class="overflow-end"></li>';
+          explorerUl.replaceChildren();
 
           console.log("[Explorer] Rendering", trie.children.length, "children");
           for (const child of trie.children) {
             renderTree(child, explorerUl, currentSlug, folderBehavior, savedState, "");
           }
+          explorerUl.appendChild(overflowEnd);
           console.log("[Explorer] Render complete, final list length:", explorerUl.children.length);
         } else {
+          explorerUl.replaceChildren(overflowEnd);
           console.warn("[Explorer] No trie or empty children");
         }
 
@@ -317,7 +331,11 @@ async function handleNavOrRender(e) {
           const nearestExplorer = this.closest(".explorer");
           if (!nearestExplorer) return;
           const explorerCollapsed = nearestExplorer.classList.toggle("collapsed");
-          nearestExplorer.setAttribute("aria-expanded", explorerCollapsed ? "false" : "true");
+          const content = nearestExplorer.querySelector(".explorer-content");
+          if (content) {
+            content.setAttribute("aria-expanded", explorerCollapsed ? "false" : "true");
+          }
+          this.setAttribute("aria-expanded", explorerCollapsed ? "false" : "true");
 
           if (!explorerCollapsed) {
             document.documentElement.classList.add("mobile-no-scroll");
@@ -343,15 +361,21 @@ async function handleNavOrRender(e) {
           const isCollapsed = !childFolderContainer.classList.contains("open");
 
           const folderPath = folderContainer.dataset.folderpath;
-          const savedState = JSON.parse(localStorage.getItem("fileTree") || "[]");
-          const existingIndex = savedState.findIndex((item) => item.path === folderPath);
+          if (explorer.dataset.savestate !== "false") {
+            try {
+              const savedState = JSON.parse(localStorage.getItem("fileTree") || "[]");
+              const existingIndex = savedState.findIndex((item) => item.path === folderPath);
 
-          if (existingIndex >= 0) {
-            savedState[existingIndex].collapsed = isCollapsed;
-          } else {
-            savedState.push({ path: folderPath, collapsed: isCollapsed });
+              if (existingIndex >= 0) {
+                savedState[existingIndex].collapsed = isCollapsed;
+              } else {
+                savedState.push({ path: folderPath, collapsed: isCollapsed });
+              }
+              localStorage.setItem("fileTree", JSON.stringify(savedState));
+            } catch (err) {
+              console.error("[Explorer] Error saving state:", err);
+            }
           }
-          localStorage.setItem("fileTree", JSON.stringify(savedState));
         };
         icon.addEventListener("click", iconClickHandler);
         cleanupHandlers.push(() => icon.removeEventListener("click", iconClickHandler));
@@ -381,15 +405,21 @@ async function handleNavOrRender(e) {
             childFolderContainer.classList.toggle("open");
             const isCollapsed = !childFolderContainer.classList.contains("open");
 
-            const savedState = JSON.parse(localStorage.getItem("fileTree") || "[]");
-            const existingIndex = savedState.findIndex((item) => item.path === folderPath);
+            if (explorer.dataset.savestate !== "false") {
+              try {
+                const savedState = JSON.parse(localStorage.getItem("fileTree") || "[]");
+                const existingIndex = savedState.findIndex((item) => item.path === folderPath);
 
-            if (existingIndex >= 0) {
-              savedState[existingIndex].collapsed = isCollapsed;
-            } else {
-              savedState.push({ path: folderPath, collapsed: isCollapsed });
+                if (existingIndex >= 0) {
+                  savedState[existingIndex].collapsed = isCollapsed;
+                } else {
+                  savedState.push({ path: folderPath, collapsed: isCollapsed });
+                }
+                localStorage.setItem("fileTree", JSON.stringify(savedState));
+              } catch (err) {
+                console.error("[Explorer] Error saving state:", err);
+              }
             }
-            localStorage.setItem("fileTree", JSON.stringify(savedState));
           }
         };
         button.addEventListener("click", buttonClickHandler);
@@ -428,7 +458,8 @@ async function handleNavOrRender(e) {
 
       if (mobileExplorer.checkVisibility && mobileExplorer.checkVisibility()) {
         explorer.classList.add("collapsed");
-        explorer.setAttribute("aria-expanded", "false");
+        const content = explorer.querySelector(".explorer-content");
+        if (content) content.setAttribute("aria-expanded", "false");
         document.documentElement.classList.remove("mobile-no-scroll");
       }
     }

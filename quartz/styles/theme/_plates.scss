@@ -1,0 +1,361 @@
+@use "sass:map";
+@use "../variables.scss" as *;
+
+.explorer,
+.explorer button,
+.explorer .folder-container div > button,
+.explorer .folder-container div > button span,
+.explorer .folder-container div > a,
+.explorer .folder-icon,
+.explorer .explorer-content ul li > a {
+  color: var(--text-muted);
+}
+
+.explorer {
+  min-width: 0;
+}
+
+.explorer .folder-container.tree-item-self {
+  cursor: pointer;
+}
+
+.explorer.collapsed,
+.explorer:not(.collapsed) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.explorer:not(.collapsed) > .explorer-content,
+.explorer .explorer-content {
+  visibility: visible;
+  display: block;
+  height: auto;
+  max-height: none;
+  margin-top: 0;
+  overflow: visible;
+  transform: none;
+}
+
+.explorer.collapsed > .explorer-content {
+  visibility: hidden;
+  display: none;
+}
+
+.explorer .explorer-content .folder-outer > ul {
+  box-sizing: border-box;
+  overflow: hidden;
+  padding-right: 0.45rem;
+  border-left-color: var(--edge-line);
+}
+
+.explorer .title-button h2 {
+  color: var(--text-main);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.explorer .explorer-content ul li > a,
+.explorer .folder-container div > a,
+.explorer .folder-container div > button span {
+  transition:
+    color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.explorer .folder-icon {
+  transition:
+    color 0.18s ease,
+    opacity 0.18s ease,
+    transform 0.3s ease;
+}
+
+.explorer .explorer-content ul li > a:hover,
+.explorer .folder-container div > a:hover,
+.explorer .folder-container div > button:hover span,
+.explorer .folder-container:hover .folder-icon {
+  color: var(--text-main);
+  opacity: 1;
+}
+
+.explorer .explorer-content ul li > a.active,
+.explorer .explorer-content ul li > a[aria-current="page"] {
+  color: var(--secondary);
+  opacity: 1;
+}
+
+.toc,
+.toc button.toc-header,
+.toc button.toc-header h3 {
+  color: var(--text-main);
+}
+
+.toc {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.page > #quartz-body .sidebar.right :where(.toc, .graph, .desktop-only, h3, button, ul, li, a, p) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.page > #quartz-body .sidebar.right :where(h3, a, p, button) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.page > #quartz-body .sidebar.right :where(.graph, .graph-outer, .graph-container) {
+  overflow: hidden;
+}
+
+.page > #quartz-body .sidebar.right .graph > .graph-outer {
+  max-width: 100%;
+}
+
+@media all and (min-width: #{map.get($breakpoints, desktop)}) {
+  .page > #quartz-body .sidebar.right .graph > .graph-outer > .graph-container {
+    width: calc(100% + var(--right-content-safe-pad) * 2);
+    max-width: none;
+    margin-left: calc(var(--right-content-safe-pad) * -1);
+    transform: skewX(12deg);
+    transform-origin: center;
+  }
+}
+
+.page > #quartz-body .sidebar.right .graph > .graph-outer > .graph-container > canvas {
+  display: block;
+  max-width: 100%;
+}
+
+.toc button.toc-header h3 {
+  min-width: 0;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+ul.toc-content.overflow > li > a {
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+ul.toc-content.overflow > li > a:hover {
+  color: var(--text-main);
+}
+
+ul.toc-content.overflow > li > a.in-view,
+ul.toc-content.overflow > li > a[aria-current="true"] {
+  color: var(--secondary);
+  opacity: 1;
+}
+
+.page > #quartz-body .sidebar .toc {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  transition:
+    grid-template-rows 0.3s ease-in-out,
+    opacity 0.22s var(--chrome-ease),
+    transform 0.28s var(--chrome-ease);
+}
+
+.page > #quartz-body .sidebar .toc:has(> button.toc-header.collapsed) {
+  flex: 0 0.5 auto;
+  grid-template-rows: auto 0fr;
+}
+
+.page > #quartz-body .sidebar ul.toc-content.overflow {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0.5rem 0;
+  padding-bottom: 0.25rem;
+  transition:
+    margin 0.3s ease-in-out,
+    opacity 0.26s ease;
+}
+
+.page > #quartz-body .sidebar .toc:has(> button.toc-header.collapsed) ul.toc-content.overflow {
+  overflow: hidden;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  opacity: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Layered nav plates (desktop only): every explorer / TOC entry sits on a
+// 12deg-sheared parallelogram slab.
+// ---------------------------------------------------------------------------
+@media all and (min-width: #{map.get($breakpoints, desktop)}) {
+  .explorer .explorer-content .tree-item-self,
+  ul.toc-content.overflow > li > a {
+    position: relative;
+    z-index: 0;
+  }
+
+  .explorer .explorer-content .tree-item-self::before,
+  ul.toc-content.overflow > li > a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--plate-fill);
+    border: 1px solid var(--plate-edge);
+    box-shadow: var(--plate-shadow);
+    transform: perspective(680px) translateZ(var(--plate-z)) skewX(var(--plate-skew));
+    transform-origin: 0 50%;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s var(--chrome-ease);
+  }
+
+  .explorer .explorer-content .tree-item-self:hover::before,
+  ul.toc-content.overflow > li > a:hover::before {
+    --plate-z: 16px;
+    --plate-shadow: 0.3rem 0.22rem 0 rgba(0, 0, 0, 0.6);
+  }
+
+  .explorer .explorer-content .tree-item-self:active::before,
+  ul.toc-content.overflow > li > a:active::before {
+    --plate-z: -8px;
+    --plate-shadow: 0.04rem 0.03rem 0 rgba(0, 0, 0, 0.4);
+  }
+
+  .explorer .explorer-content .tree-item-self:hover::before,
+  .explorer .explorer-content ul li > a.active::before,
+  .explorer .explorer-content ul li > a[aria-current="page"]::before,
+  ul.toc-content.overflow > li > a:hover::before {
+    --plate-fill: rgba(159, 220, 255, 0.08);
+    --plate-edge: rgba(159, 220, 255, 0.4);
+  }
+
+  .explorer .explorer-content ul li > .tree-item-self {
+    --item-depth: 0;
+    --plate-skew: -12deg;
+    --plate-z: 0px;
+    --plate-fill: rgba(255, 255, 255, 0.05);
+    --plate-edge: rgba(255, 255, 255, 0.11);
+    --plate-shadow: 0.16rem 0.12rem 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .explorer .explorer-content ul ul li > .tree-item-self {
+    --item-depth: 1;
+    --plate-z: 0px;
+    --plate-fill: rgba(255, 255, 255, 0.032);
+    --plate-edge: rgba(255, 255, 255, 0.075);
+    --plate-shadow: 0.14rem 0.1rem 0 rgba(0, 0, 0, 0.5);
+  }
+
+  .explorer .explorer-content ul ul ul li > .tree-item-self {
+    --item-depth: 2;
+    --plate-z: 0px;
+    --plate-fill: rgba(255, 255, 255, 0.02);
+    --plate-edge: rgba(255, 255, 255, 0.06);
+    --plate-shadow: 0.12rem 0.08rem 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .explorer .explorer-content ul ul ul ul li > .tree-item-self {
+    --item-depth: 3;
+    --plate-z: 0px;
+    --plate-fill: rgba(255, 255, 255, 0.012);
+    --plate-edge: rgba(255, 255, 255, 0.045);
+    --plate-shadow: 0.1rem 0.07rem 0 rgba(0, 0, 0, 0.4);
+  }
+
+  .explorer .explorer-content ul ul ul ul ul li > .tree-item-self {
+    --item-depth: 4;
+    --plate-z: 0px;
+    --plate-fill: rgba(255, 255, 255, 0.008);
+    --plate-edge: rgba(255, 255, 255, 0.035);
+    --plate-shadow: 0.08rem 0.05rem 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .explorer .explorer-content .tree-item-self {
+    box-sizing: border-box;
+    width: calc(100% - var(--item-depth, 0) * 1.15rem - var(--item-index, 0) * 0.42rem);
+    min-width: 9rem;
+    max-width: 100%;
+    transition: width 0.22s var(--chrome-ease);
+  }
+
+  .explorer .folder-container.tree-item-self {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0.26rem 0.65rem;
+  }
+
+  .explorer .folder-container.tree-item-self > div {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .explorer .folder-container.tree-item-self .folder-title,
+  .explorer .explorer-content ul li > a.tree-item-self {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .explorer .explorer-content ul li > a.tree-item-self {
+    display: block;
+    padding: 0.26rem 0.65rem;
+  }
+
+  .explorer .explorer-content ul.explorer-ul {
+    box-sizing: border-box;
+    overflow-x: clip;
+    padding-left: 0.35rem;
+    padding-right: 0.45rem;
+  }
+
+  .explorer .explorer-content ul.explorer-ul > li {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 34px;
+  }
+
+  ul.toc-content.overflow {
+    padding-right: 0.4rem;
+  }
+
+  ul.toc-content.overflow > li {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 28px;
+  }
+
+  ul.toc-content.overflow > li > a {
+    --plate-skew: 0deg;
+    --plate-z: 0px;
+    --plate-fill: rgba(255, 255, 255, 0.045);
+    --plate-edge: rgba(255, 255, 255, 0.1);
+    --plate-shadow: 0.14rem 0.11rem 0 rgba(0, 0, 0, 0.55);
+    display: block;
+    padding: 0.24rem 0.6rem;
+    margin: 0 0 3px;
+  }
+
+  ul.toc-content.overflow > li.depth-2 > a {
+    --plate-fill: rgba(255, 255, 255, 0.028);
+    --plate-edge: rgba(255, 255, 255, 0.07);
+    --plate-shadow: 0.1rem 0.08rem 0 rgba(0, 0, 0, 0.5);
+  }
+
+  ul.toc-content.overflow > li.depth-3 > a,
+  ul.toc-content.overflow > li.depth-4 > a,
+  ul.toc-content.overflow > li.depth-5 > a,
+  ul.toc-content.overflow > li.depth-6 > a {
+    --plate-fill: rgba(255, 255, 255, 0.016);
+    --plate-edge: rgba(255, 255, 255, 0.055);
+    --plate-shadow: 0.06rem 0.05rem 0 rgba(0, 0, 0, 0.45);
+  }
+}

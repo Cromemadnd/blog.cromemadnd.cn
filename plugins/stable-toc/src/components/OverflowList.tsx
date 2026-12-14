@@ -8,7 +8,8 @@ export default () => ({
     </ul>
   ),
   overflowListAfterDOMLoaded: `
-document.addEventListener("nav", () => {
+document.addEventListener("nav", (e) => {
+  if (e.detail && e.detail.synthetic) return
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       entry.target.parentElement?.classList.toggle("gradient-active", !entry.isIntersecting)

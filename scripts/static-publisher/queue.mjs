@@ -1,36 +1,18 @@
 import fs from "node:fs/promises"
 import path from "node:path"
-import { spawn } from "node:child_process"
 import { hash, inventory, readJson, writeJson } from "./files.mjs"
-
-export function run(command, args, options = {}) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: "inherit", ...options })
-    child.on("error", reject)
-    child.on("exit", (code, signal) => {
-      if (code === 0) resolve()
-      else reject(new Error(`${path.basename(command)} failed (${signal ?? code})`))
-    })
-  })
-}
+import { deployDirectToCloudflare } from "./cloudflare.mjs"
 
 export async function deploySnapshot(snapshot, config, dryRun = false) {
   const actual = await inventory(snapshot.directory)
   if (actual.id !== snapshot.id)
     throw new Error("Snapshot integrity check failed; rebuild before deploying")
-  await run(
-    process.execPath,
-    [
-      path.resolve("node_modules/wrangler/bin/wrangler.js"),
-      "deploy",
-      "--config",
-      config,
-      "--assets",
-      snapshot.directory,
-      ...(dryRun ? ["--dry-run"] : []),
-    ],
-    { env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
-  )
+  return deployDirectToCloudflare({
+    directory: snapshot.directory,
+    inventoryFiles: actual.files,
+    configPath: config,
+    dryRun,
+  })
 }
 
 // A single upload at a time; pending edits collapse to the newest complete snapshot.
@@ -74,7 +56,7 @@ export class DeploymentQueue {
     const snapshot = this.desired
     try {
       const start = Date.now()
-      await this.deploy(snapshot, this.config)
+      const stats = await this.deploy(snapshot, this.config)
       const last = {
         key: this.key(snapshot),
         id: snapshot.id,
@@ -83,7 +65,21 @@ export class DeploymentQueue {
       }
       await writeJson(path.join(this.state, "deployed.json"), last)
       this.last = last
-      this.log(JSON.stringify({ event: "published", id: snapshot.id, ms: Date.now() - start }))
+      this.log(
+        JSON.stringify({
+          event: "published",
+          id: snapshot.id,
+          ms: Date.now() - start,
+          ...(stats && typeof stats === "object"
+            ? {
+                uploadedFiles: stats.uploadedFiles,
+                skippedFiles: stats.skippedFiles,
+                uploadMs: stats.uploadMs,
+                deployMs: stats.deployMs,
+              }
+            : {}),
+        }),
+      )
     } catch (error) {
       this.log(
         JSON.stringify({

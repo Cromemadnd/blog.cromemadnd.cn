@@ -30,7 +30,7 @@ unlisted: true
 
 ## Cloudflare Static Assets 与自动发布
 
-推荐使用自建服务器上的 LiveSync Bridge + 增量解析发布器，生成完整 Quartz 静态快照并增量上传到独立 Workers Static Assets。无需 R2、D1 或 Tunnel，部署见 [Static Assets 部署文档](docs/static-assets-deployment.md)。
+单容器 Node.js 增量发布器直接作为 **CouchDB 客户端**消费 `_changes` 长轮询（原生支持 Obsidian LiveSync E2EE/HKDF 与分块），完成增量解析与 SQLite 缓存 GC 后，通过 **Cloudflare Workers Assets Direct Upload API** 直接增量上传并原子切换线上版本。无需第三方 `livesync-bridge`、`wrangler` 子进程、R2、D1 或 Tunnel，部署见 [Static Assets 部署文档](docs/static-assets-deployment.md)。
 
 原生 `pnpm quartz build` 和本地预览入口继续保留。
 

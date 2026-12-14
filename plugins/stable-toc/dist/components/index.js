@@ -1,10 +1,9 @@
 import { createRequire as __createRequire } from "node:module";
 const require = __createRequire(import.meta.url);
 
-// node_modules/.pnpm/github-slugger@2.0.0/node_modules/github-slugger/index.js
-var own = Object.hasOwnProperty;
-
 // node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/index.js
+import { slug } from "github-slugger";
+import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { jsxs, jsx, Fragment } from "preact/jsx-runtime";
 import { h } from "preact";
 function classNames(...classes) {
@@ -226,7 +225,7 @@ var legacyToc_default = "details.toc {\n  & summary {\n    cursor: pointer;\n\n 
 var toc_default = ".toc {\n  display: flex;\n  flex-direction: column;\n  overflow-y: hidden;\n  min-height: 1.4rem;\n  flex: 0 0.5 auto;\n  &:has(button.toc-header.collapsed) {\n    flex: 0 1 1.4rem;\n  }\n}\n\nbutton.toc-header {\n  background-color: transparent;\n  border: none;\n  text-align: left;\n  cursor: pointer;\n  padding: 0;\n  color: var(--dark);\n  display: flex;\n  align-items: center;\n\n  & h3 {\n    font-size: 1rem;\n    display: inline-block;\n    margin: 0;\n  }\n\n  & .fold {\n    margin-left: 0.5rem;\n    transition: transform 0.3s ease;\n    opacity: 0.8;\n  }\n\n  &.collapsed .fold {\n    transform: rotateZ(-90deg);\n  }\n}\n\nul.toc-content.overflow {\n  list-style: none;\n  position: relative;\n  margin: 0.5rem 0;\n  padding: 0;\n  max-height: calc(100% - 2rem);\n  overscroll-behavior: contain;\n  list-style: none;\n\n  & > li > a {\n    color: var(--dark);\n    opacity: 0.35;\n    transition:\n      0.5s ease opacity,\n      0.3s ease color;\n    &.in-view {\n      opacity: 0.75;\n    }\n  }\n\n  @for $i from 0 through 6 {\n    & .depth-#{$i} {\n      padding-left: calc(1rem * #{$i});\n    }\n  }\n}\n";
 
 // plugins/stable-toc/src/components/scripts/toc.inline.ts
-var toc_inline_default = 'var i=new IntersectionObserver(t=>{for(let e of t){let n=e.target.id,o=document.querySelectorAll(`a[data-for="${n}"]`),s=e.rootBounds?.height;s&&o.length>0&&(e.boundingClientRect.y<s?o.forEach(c=>c.classList.add("in-view")):o.forEach(c=>c.classList.remove("in-view")))}});function r(){this.classList.toggle("collapsed"),this.setAttribute("aria-expanded",this.getAttribute("aria-expanded")==="true"?"false":"true");let t=this.nextElementSibling;t&&t.classList.toggle("collapsed")}function a(){let t=Array.from(document.getElementsByClassName("toc"));for(let e of t){let n=e.querySelector(".toc-header"),o=e.querySelector(".toc-content");if(!n||!o)return;n.addEventListener("click",r);let s=()=>n.removeEventListener("click",r);window.addCleanup&&window.addCleanup(s)}}function d(){a(),i.disconnect(),document.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").forEach(e=>i.observe(e))}document.addEventListener("nav",d);document.addEventListener("render",d);\n';
+var toc_inline_default = 'var i=new IntersectionObserver(e=>{for(let t of e){let n=t.target.id,o=document.querySelectorAll(`a[data-for="${CSS.escape(n)}"]`),s=t.rootBounds?.height;s&&o.length>0&&(t.boundingClientRect.y<s?o.forEach(c=>c.classList.add("in-view")):o.forEach(c=>c.classList.remove("in-view")))}});function r(){this.classList.toggle("collapsed"),this.setAttribute("aria-expanded",this.getAttribute("aria-expanded")==="true"?"false":"true");let e=this.nextElementSibling;e&&e.classList.toggle("collapsed")}function d(){let e=Array.from(document.getElementsByClassName("toc"));for(let t of e){let n=t.querySelector(".toc-header"),o=t.querySelector(".toc-content");if(!n||!o)continue;n.addEventListener("click",r);let s=()=>n.removeEventListener("click",r);window.addCleanup&&window.addCleanup(s)}}function a(e){if(e?.detail?.synthetic)return;d(),i.disconnect(),document.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").forEach(n=>i.observe(n))}document.addEventListener("nav",a);document.addEventListener("render",a);\n';
 
 // plugins/stable-toc/src/components/OverflowList.tsx
 import { jsx as jsx2, jsxs as jsxs2 } from "preact/jsx-runtime";
@@ -236,7 +235,8 @@ var OverflowList_default = () => ({
     /* @__PURE__ */ jsx2("li", { class: "overflow-end" })
   ] }),
   overflowListAfterDOMLoaded: `
-document.addEventListener("nav", () => {
+document.addEventListener("nav", (e) => {
+  if (e.detail && e.detail.synthetic) return
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       entry.target.parentElement?.classList.toggle("gradient-active", !entry.isIntersecting)

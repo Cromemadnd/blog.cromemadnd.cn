@@ -1,174 +1,15 @@
 import { createRequire as __createRequire } from "node:module";
 const require = __createRequire(import.meta.url);
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
-  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
-}) : x)(function(x) {
-  if (typeof require !== "undefined") return require.apply(this, arguments);
-  throw Error('Dynamic require of "' + x + '" is not supported');
-});
-var __commonJS = (cb, mod) => function __require2() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-};
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-
-// plugins/content-meta/node_modules/reading-time/lib/reading-time.js
-var require_reading_time = __commonJS({
-  "plugins/content-meta/node_modules/reading-time/lib/reading-time.js"(exports, module) {
-    "use strict";
-    function codeIsInRanges(number, arrayOfRanges) {
-      return arrayOfRanges.some(
-        ([lowerBound, upperBound]) => lowerBound <= number && number <= upperBound
-      );
-    }
-    function isCJK(c) {
-      if ("string" !== typeof c) {
-        return false;
-      }
-      const charCode = c.charCodeAt(0);
-      return codeIsInRanges(
-        charCode,
-        [
-          // Hiragana (Katakana not included on purpose,
-          // context: https://github.com/ngryman/reading-time/pull/35#issuecomment-853364526)
-          // If you think Katakana should be included and have solid reasons, improvement is welcomed
-          [12352, 12447],
-          // CJK Unified ideographs
-          [19968, 40959],
-          // Hangul
-          [44032, 55203],
-          // CJK extensions
-          [131072, 191456]
-        ]
-      );
-    }
-    function isAnsiWordBound(c) {
-      return " \n\r	".includes(c);
-    }
-    function isPunctuation(c) {
-      if ("string" !== typeof c) {
-        return false;
-      }
-      const charCode = c.charCodeAt(0);
-      return codeIsInRanges(
-        charCode,
-        [
-          [33, 47],
-          [58, 64],
-          [91, 96],
-          [123, 126],
-          // CJK Symbols and Punctuation
-          [12288, 12351],
-          // Full-width ASCII punctuation variants
-          [65280, 65519]
-        ]
-      );
-    }
-    function readingTime2(text, options = {}) {
-      let words = 0, start = 0, end = text.length - 1;
-      const wordsPerMinute = options.wordsPerMinute || 200;
-      const isWordBound = options.wordBound || isAnsiWordBound;
-      while (isWordBound(text[start])) start++;
-      while (isWordBound(text[end])) end--;
-      const normalizedText = `${text}
-`;
-      for (let i = start; i <= end; i++) {
-        if (isCJK(normalizedText[i]) || !isWordBound(normalizedText[i]) && (isWordBound(normalizedText[i + 1]) || isCJK(normalizedText[i + 1]))) {
-          words++;
-        }
-        if (isCJK(normalizedText[i])) {
-          while (i <= end && (isPunctuation(normalizedText[i + 1]) || isWordBound(normalizedText[i + 1]))) {
-            i++;
-          }
-        }
-      }
-      const minutes = words / wordsPerMinute;
-      const time = Math.round(minutes * 60 * 1e3);
-      const displayed = Math.ceil(minutes.toFixed(2));
-      return {
-        text: displayed + " min read",
-        minutes,
-        time,
-        words
-      };
-    }
-    module.exports = readingTime2;
-  }
-});
-
-// plugins/content-meta/node_modules/reading-time/lib/stream.js
-var require_stream = __commonJS({
-  "plugins/content-meta/node_modules/reading-time/lib/stream.js"(exports, module) {
-    "use strict";
-    var readingTime2 = require_reading_time();
-    var Transform = __require("stream").Transform;
-    var util = __require("util");
-    function ReadingTimeStream(options) {
-      if (!(this instanceof ReadingTimeStream)) {
-        return new ReadingTimeStream(options);
-      }
-      Transform.call(this, { objectMode: true });
-      this.options = options || {};
-      this.stats = {
-        minutes: 0,
-        time: 0,
-        words: 0
-      };
-    }
-    util.inherits(ReadingTimeStream, Transform);
-    ReadingTimeStream.prototype._transform = function(chunk, encoding, callback) {
-      const stats = readingTime2(chunk.toString(encoding), this.options);
-      this.stats.minutes += stats.minutes;
-      this.stats.time += stats.time;
-      this.stats.words += stats.words;
-      callback();
-    };
-    ReadingTimeStream.prototype._flush = function(callback) {
-      this.stats.text = Math.ceil(this.stats.minutes.toFixed(2)) + " min read";
-      this.push(this.stats);
-      callback();
-    };
-    module.exports = ReadingTimeStream;
-  }
-});
-
-// plugins/content-meta/node_modules/reading-time/index.js
-var require_reading_time2 = __commonJS({
-  "plugins/content-meta/node_modules/reading-time/index.js"(exports, module) {
-    module.exports.default = module.exports = require_reading_time();
-    module.exports.readingTimeStream = require_stream();
-  }
-});
 
 // plugins/content-meta/src/components/ContentMeta.tsx
-var import_reading_time = __toESM(require_reading_time2(), 1);
+import readingTime from "reading-time";
 
-// node_modules/@quartz-community/utils/dist/lang.js
+// node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/lang.js
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-// node_modules/@quartz-community/utils/dist/date.js
+// node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/date.js
 function formatDate(d, locale = "en-US") {
   return d.toLocaleDateString(locale, {
     year: "numeric",
@@ -177,7 +18,7 @@ function formatDate(d, locale = "en-US") {
   });
 }
 
-// node_modules/@quartz-community/utils/dist/sort.js
+// node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/sort.js
 function getDate(data) {
   const defaultDateType = data.defaultDateType;
   if (!defaultDateType) {
@@ -536,7 +377,7 @@ var ContentMeta_default = ((opts) => {
         }
       }
       if (options.showReadingTime) {
-        const { minutes, words: _words } = (0, import_reading_time.default)(text);
+        const { minutes, words: _words } = readingTime(text);
         const locale = cfg.locale || "en-US";
         const displayedTime = i18n(locale).components.contentMeta.readingTime({
           minutes: Math.ceil(minutes)
@@ -555,14 +396,4 @@ var ContentMeta_default = ((opts) => {
 export {
   ContentMeta_default as ContentMeta
 };
-/*! Bundled license information:
-
-reading-time/lib/reading-time.js:
-reading-time/lib/stream.js:
-  (*!
-   * reading-time
-   * Copyright (c) Nicolas Gryman <ngryman@gmail.com>
-   * MIT Licensed
-   *)
-*/
 //# sourceMappingURL=index.js.map

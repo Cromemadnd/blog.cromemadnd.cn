@@ -28,6 +28,7 @@ export default (): OverflowListFactory => {
     ),
     overflowListAfterDOMLoaded: `
 document.addEventListener("nav", (e) => {
+  if (e.detail && e.detail.synthetic) return
   const ul = document.getElementById("${id}")
   if (!ul) return
 

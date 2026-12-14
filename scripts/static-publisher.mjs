@@ -2,7 +2,6 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { randomUUID } from "node:crypto"
 import { DatabaseSync } from "node:sqlite"
-import chokidar from "chokidar"
 import YAML from "yaml"
 import { loadCompiler } from "./static-publisher/runtime.mjs"
 import {
@@ -16,6 +15,7 @@ import {
   pointSnapshot,
 } from "./static-publisher/files.mjs"
 import { DeploymentQueue, deploySnapshot } from "./static-publisher/queue.mjs"
+import { createSource } from "./static-publisher/sources/index.mjs"
 
 const command = process.argv[2]
 const flags = process.argv.slice(3)
@@ -49,8 +49,7 @@ const interval = (name, fallback) => {
 }
 let runtime
 let queue
-let watcher
-let scanTimer
+let sourceController
 let timer
 let task
 let closing = false
@@ -66,8 +65,7 @@ async function shutdown() {
   if (closing) return
   closing = true
   clearTimeout(timer)
-  clearInterval(scanTimer)
-  await watcher?.close()
+  await sourceController?.adapter.close()
   await task
   await queue?.close()
   resolveDone()
@@ -100,15 +98,18 @@ async function cleanupOutputs() {
 }
 
 async function build() {
-  const ready = process.env.STATIC_READY_FILE
-  if (ready) await fs.access(ready)
+  if (typeof sourceController.adapter.assertReady === "function") {
+    await sourceController.adapter.assertReady()
+  }
   const configuration = await fs.readFile("quartz.config.yaml", "utf8")
   if (configuration !== loadedConfiguration)
     throw new Error("Quartz configuration changed; restart the static publisher")
   const cfg = YAML.parse(configuration)
   const ignore = cfg.configuration.ignorePatterns ?? []
-  const source = await fs.realpath(path.resolve(process.env.STATIC_SOURCE ?? "content"))
-  assertSeparate(source, await fs.realpath(state))
+  const source = await fs.realpath(sourceController.adapter.getSourceDir())
+  if (sourceController.type === "fs") {
+    assertSeparate(source, await fs.realpath(state))
+  }
   const start = performance.now()
   let stage = start
   const scanned = await scanSource(source, ignore)
@@ -145,6 +146,7 @@ async function build() {
       event: "built",
       id: snapshot.id,
       source: scanned.id,
+      sourceType: sourceController.type,
       ms: performance.now() - start,
       ioMs,
       ...stats,
@@ -167,27 +169,37 @@ try {
   if (command === "deploy") {
     const snapshot = await readJson(path.join(state, "latest.json"), null)
     if (!snapshot) throw new Error("Run static:build before static:deploy")
-    if (flags.includes("--dry-run")) await deploySnapshot(snapshot, config, true)
-    else {
+    if (flags.includes("--dry-run")) {
+      const result = await deploySnapshot(snapshot, config, true)
+      log({ event: "dry-run", ...result })
+    } else {
       const actual = await inventory(snapshot.directory)
       if (actual.id !== snapshot.id) throw new Error("Snapshot integrity check failed")
       await writeJson(path.join(state, "desired.json"), snapshot)
-      await deploySnapshot(snapshot, config)
+      const result = await deploySnapshot(snapshot, config)
       const { hash } = await import("./static-publisher/files.mjs")
       await writeJson(path.join(state, "deployed.json"), {
         key: `${hash(await fs.readFile(config))}:${snapshot.id}`,
         ...snapshot,
       })
+      log({ event: "published", id: snapshot.id, ...result })
     }
   } else {
     loadedConfiguration = await fs.readFile("quartz.config.yaml", "utf8")
+    sourceController = createSource({
+      state,
+      scanMs: interval("STATIC_SCAN_MS", 30000),
+      log,
+    })
     runtime = await loadCompiler(state, {
       skipOgImages: process.env.STATIC_SKIP_OG_IMAGES === "true",
     })
     // Attribute one-time plugin initialization to startup, not the first source scan.
     await runtime.compiler.ready()
-    if (command === "build") await build()
-    else {
+    if (command === "build") {
+      await sourceController.adapter.init()
+      await build()
+    } else {
       if (!flags.includes("--no-deploy")) {
         queue = new DeploymentQueue({ state, config, retryMs: interval("STATIC_RETRY_MS", 10000) })
         await queue.init()
@@ -214,25 +226,20 @@ try {
             })
         }, delay)
       }
-      const source = path.resolve(process.env.STATIC_SOURCE ?? "content")
-      watcher = chokidar.watch(source, {
-        ignoreInitial: true,
-        awaitWriteFinish: { stabilityThreshold: 250, pollInterval: 100 },
+      await sourceController.adapter.watch((delay) => schedule(delay))
+      log({
+        event: "watching",
+        sourceType: sourceController.type,
+        source: sourceController.adapter.getSourceDir(),
+        state,
+        deploy: !!queue,
       })
-      watcher.on("all", () => schedule())
-      watcher.on("error", (error) => log({ event: "watch-error", error: error.message }))
-      // Start only once the watcher is ready, avoiding a startup subscription gap.
-      await new Promise((resolve) => watcher.once("ready", resolve))
-      scanTimer = setInterval(() => schedule(100), interval("STATIC_SCAN_MS", 30000))
-      schedule(100)
-      log({ event: "watching", source, state, deploy: !!queue })
       await done
     }
   }
 } finally {
   clearTimeout(timer)
-  clearInterval(scanTimer)
-  await watcher?.close()
+  await sourceController?.adapter.close()
   await queue?.close()
   runtime?.compiler.close()
   if (runtime) await fs.rm(runtime.runtimeDirectory, { recursive: true, force: true })

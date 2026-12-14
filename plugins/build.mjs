@@ -29,6 +29,9 @@ const SINGLETON_EXTERNALS = [
   "vfile",
   "vfile/*",
   "unified",
+  "hast-util-to-jsx-runtime",
+  "github-slugger",
+  "reading-time",
 ];
 
 const inlineScriptPlugin = {
@@ -99,7 +102,14 @@ async function buildPlugin(name) {
     entries["components/index"] = path.join(srcDir, "components", "index.ts");
   }
 
-  await fs.rm(distDir, { recursive: true, force: true });
+  await fs.mkdir(distDir, { recursive: true });
+  // Only remove the JS/map artifacts that this builder regenerates so existing
+  // TypeScript declaration files (*.d.ts) remain intact.
+  for (const outBase of Object.keys(entries)) {
+    for (const ext of [".js", ".js.map"]) {
+      await fs.rm(path.join(distDir, `${outBase}${ext}`), { force: true });
+    }
+  }
   await esbuild.build({
     ...commonOptions,
     entryPoints: entries,

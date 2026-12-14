@@ -10,15 +10,14 @@ var __export = (target, all2) => {
 import path from "node:path";
 import fs from "node:fs/promises";
 
-// node_modules/@quartz-community/types/dist/index.js
+// node_modules/.pnpm/@quartz-community+types@0.3.0_unified@11.0.5_vfile@6.0.3/node_modules/@quartz-community/types/dist/index.js
 function joinSegments(...segments) {
   return segments.filter((segment) => segment.length > 0).join("/").replace(/\/+/g, "/");
 }
 
-// node_modules/github-slugger/index.js
-var own = Object.hasOwnProperty;
-
-// node_modules/@quartz-community/utils/dist/index.js
+// node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/index.js
+import { slug } from "github-slugger";
+import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { jsxs, jsx, Fragment } from "preact/jsx-runtime";
 import { h } from "preact";
 function simplifySlug(fp) {
@@ -48,7 +47,7 @@ function escapeHTML(unsafe) {
 }
 var U200D = String.fromCharCode(8205);
 
-// node_modules/@quartz-community/utils/dist/sort.js
+// node_modules/.pnpm/@quartz-community+utils@0.1.1_github-slugger@2.0.0_hast-util-to-jsx-runtime@2.3.6_preac_236326e92195e1478e36b265a65fb1bd/node_modules/@quartz-community/utils/dist/sort.js
 function getDate(data) {
   const defaultDateType = data.defaultDateType;
   if (!defaultDateType) {
@@ -58,7 +57,7 @@ function getDate(data) {
   return dates?.[defaultDateType];
 }
 
-// plugins/content-index/node_modules/html-void-elements/index.js
+// node_modules/.pnpm/html-void-elements@3.0.0/node_modules/html-void-elements/index.js
 var htmlVoidElements = [
   "area",
   "base",
@@ -82,7 +81,7 @@ var htmlVoidElements = [
   "wbr"
 ];
 
-// plugins/content-index/node_modules/property-information/lib/util/schema.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/schema.js
 var Schema = class {
   /**
    * @param {SchemaType['property']} property
@@ -106,7 +105,7 @@ Schema.prototype.normal = {};
 Schema.prototype.property = {};
 Schema.prototype.space = void 0;
 
-// plugins/content-index/node_modules/property-information/lib/util/merge.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/merge.js
 function merge(definitions, space) {
   const property = {};
   const normal = {};
@@ -117,12 +116,12 @@ function merge(definitions, space) {
   return new Schema(property, normal, space);
 }
 
-// plugins/content-index/node_modules/property-information/lib/normalize.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/normalize.js
 function normalize(value) {
   return value.toLowerCase();
 }
 
-// plugins/content-index/node_modules/property-information/lib/util/info.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/info.js
 var Info = class {
   /**
    * @param {string} property
@@ -150,7 +149,7 @@ Info.prototype.property = "";
 Info.prototype.spaceSeparated = false;
 Info.prototype.space = void 0;
 
-// plugins/content-index/node_modules/property-information/lib/util/types.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/types.js
 var types_exports = {};
 __export(types_exports, {
   boolean: () => boolean,
@@ -173,7 +172,7 @@ function increment() {
   return 2 ** ++powers;
 }
 
-// plugins/content-index/node_modules/property-information/lib/util/defined-info.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/defined-info.js
 var checks = (
   /** @type {ReadonlyArray<keyof typeof types>} */
   Object.keys(types_exports)
@@ -211,7 +210,7 @@ function mark(values, key2, value) {
   }
 }
 
-// plugins/content-index/node_modules/property-information/lib/util/create.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/create.js
 function create(definition) {
   const properties = {};
   const normals = {};
@@ -232,7 +231,7 @@ function create(definition) {
   return new Schema(properties, normals, definition.space);
 }
 
-// plugins/content-index/node_modules/property-information/lib/aria.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/aria.js
 var aria = create({
   properties: {
     ariaActiveDescendant: null,
@@ -290,17 +289,17 @@ var aria = create({
   }
 });
 
-// plugins/content-index/node_modules/property-information/lib/util/case-sensitive-transform.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/case-sensitive-transform.js
 function caseSensitiveTransform(attributes, attribute) {
   return attribute in attributes ? attributes[attribute] : attribute;
 }
 
-// plugins/content-index/node_modules/property-information/lib/util/case-insensitive-transform.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/util/case-insensitive-transform.js
 function caseInsensitiveTransform(attributes, property) {
   return caseSensitiveTransform(attributes, property.toLowerCase());
 }
 
-// plugins/content-index/node_modules/property-information/lib/html.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/html.js
 var html = create({
   attributes: {
     acceptcharset: "accept-charset",
@@ -674,7 +673,7 @@ var html = create({
   transform: caseInsensitiveTransform
 });
 
-// plugins/content-index/node_modules/property-information/lib/svg.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/svg.js
 var svg = create({
   attributes: {
     accentHeight: "accent-height",
@@ -1238,7 +1237,7 @@ var svg = create({
   transform: caseSensitiveTransform
 });
 
-// plugins/content-index/node_modules/property-information/lib/xlink.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/xlink.js
 var xlink = create({
   properties: {
     xLinkActuate: null,
@@ -1255,7 +1254,7 @@ var xlink = create({
   }
 });
 
-// plugins/content-index/node_modules/property-information/lib/xmlns.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/xmlns.js
 var xmlns = create({
   attributes: { xmlnsxlink: "xmlns:xlink" },
   properties: { xmlnsXLink: null, xmlns: null },
@@ -1263,7 +1262,7 @@ var xmlns = create({
   transform: caseInsensitiveTransform
 });
 
-// plugins/content-index/node_modules/property-information/lib/xml.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/xml.js
 var xml = create({
   properties: { xmlBase: null, xmlLang: null, xmlSpace: null },
   space: "xml",
@@ -1272,7 +1271,7 @@ var xml = create({
   }
 });
 
-// plugins/content-index/node_modules/property-information/lib/find.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/lib/find.js
 var cap = /[A-Z]/g;
 var dash = /-[a-z]/g;
 var valid = /^data[-\w.:]+$/i;
@@ -1308,20 +1307,20 @@ function camelcase($0) {
   return $0.charAt(1).toUpperCase();
 }
 
-// plugins/content-index/node_modules/property-information/index.js
+// node_modules/.pnpm/property-information@7.2.0/node_modules/property-information/index.js
 var html2 = merge([aria, html, xlink, xmlns, xml], "html");
 var svg2 = merge([aria, svg, xlink, xmlns, xml], "svg");
 
-// plugins/content-index/node_modules/zwitch/index.js
-var own2 = {}.hasOwnProperty;
+// node_modules/.pnpm/zwitch@2.0.4/node_modules/zwitch/index.js
+var own = {}.hasOwnProperty;
 function zwitch(key2, options) {
   const settings = options || {};
   function one2(value, ...parameters) {
     let fn = one2.invalid;
     const handlers = one2.handlers;
-    if (value && own2.call(value, key2)) {
+    if (value && own.call(value, key2)) {
       const id = String(value[key2]);
-      fn = own2.call(handlers, id) ? handlers[id] : one2.unknown;
+      fn = own.call(handlers, id) ? handlers[id] : one2.unknown;
     }
     if (fn) {
       return fn.call(this, value, ...parameters);
@@ -1333,7 +1332,7 @@ function zwitch(key2, options) {
   return one2;
 }
 
-// plugins/content-index/node_modules/stringify-entities/lib/core.js
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/core.js
 var defaultSubsetRegex = /["&'<>`]/g;
 var surrogatePairsRegex = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
 var controlCharactersRegex = (
@@ -1383,21 +1382,21 @@ function charactersToExpression(subset) {
   return new RegExp("(?:" + groups.join("|") + ")", "g");
 }
 
-// plugins/content-index/node_modules/stringify-entities/lib/util/to-hexadecimal.js
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/util/to-hexadecimal.js
 var hexadecimalRegex = /[\dA-Fa-f]/;
 function toHexadecimal(code, next, omit) {
   const value = "&#x" + code.toString(16).toUpperCase();
   return omit && next && !hexadecimalRegex.test(String.fromCharCode(next)) ? value : value + ";";
 }
 
-// plugins/content-index/node_modules/stringify-entities/lib/util/to-decimal.js
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/util/to-decimal.js
 var decimalRegex = /\d/;
 function toDecimal(code, next, omit) {
   const value = "&#" + String(code);
   return omit && next && !decimalRegex.test(String.fromCharCode(next)) ? value : value + ";";
 }
 
-// plugins/content-index/node_modules/character-entities-legacy/index.js
+// node_modules/.pnpm/character-entities-legacy@3.0.0/node_modules/character-entities-legacy/index.js
 var characterEntitiesLegacy = [
   "AElig",
   "AMP",
@@ -1507,7 +1506,7 @@ var characterEntitiesLegacy = [
   "yuml"
 ];
 
-// plugins/content-index/node_modules/character-entities-html4/index.js
+// node_modules/.pnpm/character-entities-html4@2.1.0/node_modules/character-entities-html4/index.js
 var characterEntitiesHtml4 = {
   nbsp: "\xA0",
   iexcl: "\xA1",
@@ -1763,7 +1762,7 @@ var characterEntitiesHtml4 = {
   euro: "\u20AC"
 };
 
-// plugins/content-index/node_modules/stringify-entities/lib/constant/dangerous.js
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/constant/dangerous.js
 var dangerous = [
   "cent",
   "copy",
@@ -1775,19 +1774,19 @@ var dangerous = [
   "times"
 ];
 
-// plugins/content-index/node_modules/stringify-entities/lib/util/to-named.js
-var own3 = {}.hasOwnProperty;
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/util/to-named.js
+var own2 = {}.hasOwnProperty;
 var characters = {};
 var key;
 for (key in characterEntitiesHtml4) {
-  if (own3.call(characterEntitiesHtml4, key)) {
+  if (own2.call(characterEntitiesHtml4, key)) {
     characters[characterEntitiesHtml4[key]] = key;
   }
 }
 var notAlphanumericRegex = /[^\dA-Za-z]/;
 function toNamed(code, next, omit, attribute) {
   const character = String.fromCharCode(code);
-  if (own3.call(characters, character)) {
+  if (own2.call(characters, character)) {
     const name = characters[character];
     const value = "&" + name;
     if (omit && characterEntitiesLegacy.includes(name) && !dangerous.includes(name) && (!attribute || next && next !== 61 && notAlphanumericRegex.test(String.fromCharCode(next)))) {
@@ -1798,7 +1797,7 @@ function toNamed(code, next, omit, attribute) {
   return "";
 }
 
-// plugins/content-index/node_modules/stringify-entities/lib/util/format-smart.js
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/util/format-smart.js
 function formatSmart(code, next, options) {
   let numeric = toHexadecimal(code, next, options.omitOptionalSemicolons);
   let named;
@@ -1819,12 +1818,12 @@ function formatSmart(code, next, options) {
   return named && (!options.useShortestReferences || named.length < numeric.length) ? named : numeric;
 }
 
-// plugins/content-index/node_modules/stringify-entities/lib/index.js
+// node_modules/.pnpm/stringify-entities@4.0.4/node_modules/stringify-entities/lib/index.js
 function stringifyEntities(value, options) {
   return core(value, Object.assign({ format: formatSmart }, options));
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/comment.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/comment.js
 var htmlCommentRegex = /^>|^->|<!--|-->|--!>|<!-$/g;
 var bogusCommentEntitySubset = [">"];
 var commentEntitySubset = ["<", ">"];
@@ -1845,12 +1844,12 @@ function comment(node, _1, _2, state) {
   }
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/doctype.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/doctype.js
 function doctype(_1, _2, _3, state) {
   return "<!" + (state.settings.upperDoctype ? "DOCTYPE" : "doctype") + (state.settings.tightDoctype ? "" : " ") + "html>";
 }
 
-// plugins/content-index/node_modules/ccount/index.js
+// node_modules/.pnpm/ccount@2.0.1/node_modules/ccount/index.js
 function ccount(value, character) {
   const source = String(value);
   if (typeof character !== "string") {
@@ -1865,7 +1864,7 @@ function ccount(value, character) {
   return count;
 }
 
-// plugins/content-index/node_modules/comma-separated-tokens/index.js
+// node_modules/.pnpm/comma-separated-tokens@2.0.3/node_modules/comma-separated-tokens/index.js
 function stringify(values, options) {
   const settings = options || {};
   const input = values[values.length - 1] === "" ? [...values, ""] : values;
@@ -1874,12 +1873,12 @@ function stringify(values, options) {
   ).trim();
 }
 
-// plugins/content-index/node_modules/space-separated-tokens/index.js
+// node_modules/.pnpm/space-separated-tokens@2.0.2/node_modules/space-separated-tokens/index.js
 function stringify2(values) {
   return values.join(" ").trim();
 }
 
-// plugins/content-index/node_modules/hast-util-whitespace/lib/index.js
+// node_modules/.pnpm/hast-util-whitespace@3.0.0/node_modules/hast-util-whitespace/lib/index.js
 var re = /[ \t\n\f\r]/g;
 function whitespace(thing) {
   return typeof thing === "object" ? thing.type === "text" ? empty(thing.value) : false : empty(thing);
@@ -1888,7 +1887,7 @@ function empty(value) {
   return value.replace(re, "") === "";
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/omission/util/siblings.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/omission/util/siblings.js
 var siblingAfter = siblings(1);
 var siblingBefore = siblings(-1);
 var emptyChildren = [];
@@ -1908,16 +1907,16 @@ function siblings(increment2) {
   }
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/omission/omission.js
-var own4 = {}.hasOwnProperty;
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/omission/omission.js
+var own3 = {}.hasOwnProperty;
 function omission(handlers) {
   return omit;
   function omit(node, index, parent) {
-    return own4.call(handlers, node.tagName) && handlers[node.tagName](node, index, parent);
+    return own3.call(handlers, node.tagName) && handlers[node.tagName](node, index, parent);
   }
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/omission/closing.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/omission/closing.js
 var closing = omission({
   body,
   caption: headOrColgroupOrCaption,
@@ -1954,7 +1953,8 @@ function body(_, index, parent) {
 function p(_, index, parent) {
   const next = siblingAfter(parent, index);
   return next ? next.type === "element" && (next.tagName === "address" || next.tagName === "article" || next.tagName === "aside" || next.tagName === "blockquote" || next.tagName === "details" || next.tagName === "div" || next.tagName === "dl" || next.tagName === "fieldset" || next.tagName === "figcaption" || next.tagName === "figure" || next.tagName === "footer" || next.tagName === "form" || next.tagName === "h1" || next.tagName === "h2" || next.tagName === "h3" || next.tagName === "h4" || next.tagName === "h5" || next.tagName === "h6" || next.tagName === "header" || next.tagName === "hgroup" || next.tagName === "hr" || next.tagName === "main" || next.tagName === "menu" || next.tagName === "nav" || next.tagName === "ol" || next.tagName === "p" || next.tagName === "pre" || next.tagName === "section" || next.tagName === "table" || next.tagName === "ul") : !parent || // Confusing parent.
-  !(parent.type === "element" && (parent.tagName === "a" || parent.tagName === "audio" || parent.tagName === "del" || parent.tagName === "ins" || parent.tagName === "map" || parent.tagName === "noscript" || parent.tagName === "video"));
+  !(parent.type === "element" && (parent.tagName === "a" || parent.tagName === "audio" || parent.tagName === "del" || parent.tagName === "ins" || parent.tagName === "map" || parent.tagName === "noscript" || parent.tagName === "video" || // Custom element.
+  parent.tagName.includes("-")));
 }
 function li(_, index, parent) {
   const next = siblingAfter(parent, index);
@@ -2004,7 +2004,7 @@ function cells(_, index, parent) {
   return !next || next.type === "element" && (next.tagName === "td" || next.tagName === "th");
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/omission/opening.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/omission/opening.js
 var opening = omission({
   body: body2,
   colgroup,
@@ -2033,22 +2033,22 @@ function body2(node) {
 }
 function colgroup(node, index, parent) {
   const previous = siblingBefore(parent, index);
-  const head2 = siblingAfter(node, -1, true);
   if (parent && previous && previous.type === "element" && previous.tagName === "colgroup" && closing(previous, parent.children.indexOf(previous), parent)) {
     return false;
   }
+  const head2 = siblingAfter(node, -1, true);
   return Boolean(head2 && head2.type === "element" && head2.tagName === "col");
 }
 function tbody2(node, index, parent) {
   const previous = siblingBefore(parent, index);
-  const head2 = siblingAfter(node, -1);
   if (parent && previous && previous.type === "element" && (previous.tagName === "thead" || previous.tagName === "tbody") && closing(previous, parent.children.indexOf(previous), parent)) {
     return false;
   }
+  const head2 = siblingAfter(node, -1);
   return Boolean(head2 && head2.type === "element" && head2.tagName === "tr");
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/element.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/element.js
 var constants = {
   // See: <https://html.spec.whatwg.org/#attribute-name-state>.
   name: [
@@ -2072,16 +2072,19 @@ var constants = {
     ['\0"&'.split(""), "\0\"&'`".split("")]
   ]
 };
+var htmlIntegrationPoints = /* @__PURE__ */ new Set(["desc", "foreignObject", "title"]);
 function element(node, index, parent, state) {
-  const schema = state.schema;
+  const { schema } = state;
   const omit = schema.space === "svg" ? false : state.settings.omitOptionalTags;
   let selfClosing = schema.space === "svg" ? state.settings.closeEmptyElements : state.settings.voids.includes(node.tagName.toLowerCase());
   const parts = [];
-  let last;
   if (schema.space === "html" && node.tagName === "svg") {
     state.schema = svg2;
   }
   const attributes = serializeAttributes(state, node.properties);
+  if (state.schema.space === "svg" && htmlIntegrationPoints.has(node.tagName)) {
+    state.schema = html2;
+  }
   const content = state.all(
     schema.space === "html" && node.tagName === "template" ? node.content : node
   );
@@ -2090,7 +2093,7 @@ function element(node, index, parent, state) {
   if (attributes || !omit || !opening(node, index, parent)) {
     parts.push("<", node.tagName, attributes ? " " + attributes : "");
     if (selfClosing && (schema.space === "svg" || state.settings.closeSelfClosing)) {
-      last = attributes.charAt(attributes.length - 1);
+      const last = attributes.charAt(attributes.length - 1);
       if (!state.settings.tightSelfClosing || last === "/" || last && last !== '"' && last !== "'") {
         parts.push(" ");
       }
@@ -2128,8 +2131,6 @@ function serializeAttribute(state, key2, value) {
   const info = find(state.schema, key2);
   const x = state.settings.allowParseErrors && state.schema.space === "html" ? 0 : 1;
   const y = state.settings.allowDangerousCharacters ? 0 : 1;
-  let quote = state.quote;
-  let result;
   if (info.overloadedBoolean && (value === info.attribute || value === "")) {
     value = true;
   } else if ((info.boolean || info.overloadedBoolean) && (typeof value !== "string" || value === info.attribute || value === "")) {
@@ -2150,6 +2151,7 @@ function serializeAttribute(state, key2, value) {
     padLeft: !state.settings.tightCommaSeparatedLists
   }) : String(value);
   if (state.settings.collapseEmptyAttributes && !value) return name;
+  let result;
   if (state.settings.preferUnquoted) {
     result = stringifyEntities(
       value,
@@ -2160,6 +2162,7 @@ function serializeAttribute(state, key2, value) {
     );
   }
   if (result !== value) {
+    let { quote } = state;
     if (state.settings.quoteSmart && ccount(value, quote) > ccount(value, state.alternative)) {
       quote = state.alternative;
     }
@@ -2175,10 +2178,19 @@ function serializeAttribute(state, key2, value) {
   return name + (result ? "=" + result : result);
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/text.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/text.js
 var textEntitySubset = ["<", "&"];
+var raw = /* @__PURE__ */ new Set([
+  "iframe",
+  "noembed",
+  "noframes",
+  "plaintext",
+  "script",
+  "style",
+  "xmp"
+]);
 function text(node, _, parent, state) {
-  return parent && parent.type === "element" && (parent.tagName === "script" || parent.tagName === "style") ? node.value : stringifyEntities(
+  return parent && parent.type === "element" && state.schema.space === "html" && raw.has(parent.tagName) ? node.value : stringifyEntities(
     node.value,
     Object.assign({}, state.settings.characterReferences, {
       subset: textEntitySubset
@@ -2186,21 +2198,21 @@ function text(node, _, parent, state) {
   );
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/raw.js
-function raw(node, index, parent, state) {
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/raw.js
+function raw2(node, index, parent, state) {
   return state.settings.allowDangerousHtml ? node.value : text(node, index, parent, state);
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/root.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/root.js
 function root(node, _1, _2, state) {
   return state.all(node);
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/handle/index.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/handle/index.js
 var handle = zwitch("type", {
   invalid,
   unknown,
-  handlers: { comment, doctype, element, raw, root, text }
+  handlers: { comment, doctype, element, raw: raw2, root, text }
 });
 function invalid(node) {
   throw new Error("Expected node, not `" + node + "`");
@@ -2213,17 +2225,17 @@ function unknown(node_) {
   throw new Error("Cannot compile unknown node `" + node.type + "`");
 }
 
-// plugins/content-index/node_modules/hast-util-to-html/lib/index.js
+// node_modules/.pnpm/hast-util-to-html@9.0.7/node_modules/hast-util-to-html/lib/index.js
 var emptyOptions = {};
 var emptyCharacterReferences = {};
 var emptyChildren2 = [];
 function toHtml(tree, options) {
   const options_ = options || emptyOptions;
   const quote = options_.quote || '"';
-  const alternative = quote === '"' ? "'" : '"';
   if (quote !== '"' && quote !== "'") {
     throw new Error("Invalid quote `" + quote + "`, expected `'` or `\"`");
   }
+  const alternative = quote === '"' ? "'" : '"';
   const state = {
     one,
     all,

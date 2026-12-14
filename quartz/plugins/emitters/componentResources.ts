@@ -6,6 +6,8 @@ import { QuartzEmitterPlugin } from "../types"
 import spaRouterScript from "../../components/scripts/spa.inline"
 // @ts-ignore
 import popoverScript from "../../components/scripts/popover.inline"
+// @ts-ignore
+import frameScript from "../../components/scripts/frame.inline"
 import baseStyles from "../../styles/base.scss"
 import customStyles from "../../styles/custom.scss"
 import popoverStyle from "../../components/styles/popover.scss"
@@ -83,6 +85,9 @@ async function joinScripts(scripts: string[]): Promise<string> {
 
 function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentResources) {
   const cfg = ctx.cfg.configuration
+
+  // frame controller (sidebars, mobile tabs, explorer depth indices, graph resize)
+  componentResources.afterDOMLoaded.push(frameScript)
 
   // popovers
   if (cfg.enablePopovers) {
@@ -344,7 +349,7 @@ export const ComponentResources: QuartzEmitterPlugin = () => {
         ...globalCss,
         baseStyles,
       )
-      const stylesheet = `@layer quartz-base {\n${quartzBase}\n}\n${customStyles}`
+      const stylesheet = `@layer quartz-base, quartz-theme;\n@layer quartz-base {\n${quartzBase}\n}\n@layer quartz-theme {\n${customStyles}\n}`
 
       const prescript = await joinScripts(componentResources.beforeDOMLoaded)
 

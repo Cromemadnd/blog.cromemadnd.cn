@@ -38,10 +38,15 @@ function cacheData(file: VFile) {
   return data
 }
 
+const CACHE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+
 export class StaticCompiler {
   private db: DatabaseSync
   private readCache: StatementSync
   private writeCache: StatementSync
+  private touchCache: StatementSync
+  private pruneStaleCompiler: StatementSync
+  private pruneExpired: StatementSync
   private configuration: ReturnType<typeof loadQuartzConfig>
   // These outputs depend on code/config, which is fixed for this process lifetime.
   private resources?: { directory: string; data: Partial<BuildCtx> }
@@ -56,22 +61,58 @@ export class StaticCompiler {
     })
     void this.configuration.catch(() => {})
     this.db = new DatabaseSync(path.join(state, "parse.sqlite"))
-    this.db.exec("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;")
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, compiler_id TEXT NOT NULL DEFAULT '', last_used_at INTEGER NOT NULL DEFAULT 0)",
+    )
+    const columns = new Set(
+      (this.db.prepare("PRAGMA table_info(cache)").all() as { name: string }[]).map((c) => c.name),
+    )
+    if (!columns.has("compiler_id")) {
+      this.db.exec("ALTER TABLE cache ADD COLUMN compiler_id TEXT NOT NULL DEFAULT ''")
+    }
+    if (!columns.has("last_used_at")) {
+      this.db.exec("ALTER TABLE cache ADD COLUMN last_used_at INTEGER NOT NULL DEFAULT 0")
+    }
+    this.db.exec(
+      "CREATE INDEX IF NOT EXISTS idx_cache_gc ON cache (compiler_id, last_used_at)",
+    )
     this.readCache = this.db.prepare("SELECT value FROM cache WHERE key = ?")
-    this.writeCache = this.db.prepare("INSERT OR REPLACE INTO cache (key, value) VALUES (?, ?)")
+    this.writeCache = this.db.prepare(
+      "INSERT OR REPLACE INTO cache (key, value, compiler_id, last_used_at) VALUES (?, ?, ?, ?)",
+    )
+    this.touchCache = this.db.prepare(
+      "UPDATE cache SET compiler_id = ?, last_used_at = ? WHERE key = ?",
+    )
+    this.pruneStaleCompiler = this.db.prepare(
+      "DELETE FROM cache WHERE compiler_id != ? AND compiler_id != ''",
+    )
+    this.pruneExpired = this.db.prepare("DELETE FROM cache WHERE last_used_at < ?")
   }
 
   async ready() {
     await this.configuration
   }
 
-  private get(key: string): Cached | undefined {
+  private get(key: string, compilerId: string, now: number): Cached | undefined {
     const row = this.readCache.get(key)
-    return row ? JSON.parse(row.value as string) : undefined
+    if (!row) return undefined
+    this.touchCache.run(compilerId, now, key)
+    return JSON.parse(row.value as string)
   }
 
-  private put(key: string, value: Cached) {
-    this.writeCache.run(key, JSON.stringify(value))
+  private put(key: string, value: Cached, compilerId: string, now: number) {
+    this.writeCache.run(key, JSON.stringify(value), compilerId, now)
+  }
+
+  private pruneCache(compilerId: string, now: number): number {
+    const stale = Number(this.pruneStaleCompiler.run(compilerId).changes ?? 0)
+    const expired = Number(this.pruneExpired.run(now - CACHE_RETENTION_MS).changes ?? 0)
+    const pruned = stale + expired
+    if (pruned > 0) {
+      this.db.exec("PRAGMA optimize;")
+    }
+    return pruned
   }
 
   async build(input: Input, output: string, compilerId: string) {
@@ -163,12 +204,14 @@ export class StaticCompiler {
     const markdown: { key: string; tree: MarkdownRoot; file: VFile }[] = []
     let parsed = 0
     let transformed = 0
+    let prunedCacheEntries = 0
+    const buildTimestamp = Date.now()
     const content: ProcessedContent[] = []
     this.db.exec("BEGIN")
     try {
       for (const relative of files.filter((name) => name.endsWith(".md"))) {
         const key = digest(["md", namespace, relative, input.files[relative]])
-        const cached = this.get(key)
+        const cached = this.get(key, compilerId, buildTimestamp)
         const file = new VFile({ path: path.join(input.directory, relative) })
         if (cached) {
           restore(file, cached.data)
@@ -184,7 +227,7 @@ export class StaticCompiler {
             if (plugin.textTransform) file.value = plugin.textTransform(ctx, file.toString())
           }
           const tree = await md.run(md.parse(file), file)
-          this.put(key, { tree, data: cacheData(file), value: file.toString() })
+          this.put(key, { tree, data: cacheData(file), value: file.toString() }, compilerId, buildTimestamp)
           markdown.push({ key, tree, file })
           parsed++
         }
@@ -196,17 +239,18 @@ export class StaticCompiler {
       const html = createHtmlProcessor(ctx)
       for (const item of markdown) {
         const key = digest(["html", item.key, resolvedNamespace])
-        const cached = this.get(key)
+        const cached = this.get(key, compilerId, buildTimestamp)
         if (cached) {
           restore(item.file, cached.data)
           content.push([cached.tree as Root, item.file])
         } else {
           const tree = await html.run(structuredClone(item.tree), item.file)
-          this.put(key, { tree, data: cacheData(item.file) })
+          this.put(key, { tree, data: cacheData(item.file) }, compilerId, buildTimestamp)
           content.push([tree, item.file])
           transformed++
         }
       }
+      prunedCacheEntries = this.pruneCache(compilerId, buildTimestamp)
       this.db.exec("COMMIT")
     } catch (error) {
       this.db.exec("ROLLBACK")
@@ -255,6 +299,7 @@ export class StaticCompiler {
     timingsMs.pages = performance.now() - stage
     let ogGenerated = 0
     let ogReused = 0
+    const usedOgKeys = new Set<string>()
     const all = [...published, ...ctx.virtualPages]
     for (const emitter of cfg.plugins.emitters) {
       if (["ComponentResources", "PageTypeDispatcher"].includes(emitter.name)) continue
@@ -262,9 +307,12 @@ export class StaticCompiler {
       if (emitter.name === "CustomOgImages") {
         // OG images can be expensive. Cache each page's output independently.
         for (const page of all) {
-          if (await this.emitOg(emitter, ctx, page, resources, compilerId)) ogGenerated++
+          const { generated, key } = await this.emitOg(emitter, ctx, page, resources, compilerId)
+          usedOgKeys.add(key)
+          if (generated) ogGenerated++
           else ogReused++
         }
+        await this.pruneOgCache(usedOgKeys)
       } else await emit(emitter, all)
       emitterMs[emitter.name] = performance.now() - emitterStart
     }
@@ -277,6 +325,7 @@ export class StaticCompiler {
       parsed,
       transformed,
       reused: markdown.length - transformed,
+      prunedCacheEntries,
       articles: published.length,
     }
   }
@@ -301,7 +350,7 @@ export class StaticCompiler {
         await fs.mkdir(path.dirname(target), { recursive: true })
         await fs.copyFile(path.join(directory, "assets", relative), target)
       }
-      return false
+      return { generated: false, key }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
     }
@@ -321,7 +370,20 @@ export class StaticCompiler {
     } else for (const filename of emitted) await save(filename)
     await fs.mkdir(directory, { recursive: true })
     await fs.writeFile(path.join(directory, "files.json"), JSON.stringify(paths))
-    return true
+    return { generated: true, key }
+  }
+
+  private async pruneOgCache(keepKeys: Set<string>) {
+    const root = path.join(this.state, "og-cache")
+    try {
+      for (const entry of await fs.readdir(root)) {
+        if (!keepKeys.has(entry)) {
+          await fs.rm(path.join(root, entry), { recursive: true, force: true })
+        }
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
+    }
   }
 
   close() {

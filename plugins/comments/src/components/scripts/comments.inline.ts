@@ -14,7 +14,8 @@ const getThemeUrl = (container: HTMLElement, themeName: string): string => {
 
 let cleanup: (() => void)[] = [];
 
-const setupComments = () => {
+const setupComments = (e?: Event) => {
+  if ((e as CustomEvent)?.detail?.synthetic) return;
   for (const fn of cleanup) fn();
   cleanup = [];
 

@@ -1,0 +1,158 @@
+@property --par-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --par-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --bg-main: #000000;
+  --bg-dark: #0a0a0a;
+  --bg-pre: #070707;
+  --bg-code: #151515;
+  --bg-img: #111111;
+  --text-soft: #9a9a9a;
+  --edge-hot-bright: #d8f2ff;
+  --bg-panel: rgba(10, 10, 10, 0.86);
+  --text-main: #e0e0e0;
+  --text-muted: #8a8a8a;
+  --edge-line: #202020;
+  --edge-soft: rgba(255, 255, 255, 0.08);
+  --edge-hot: #9fdcff;
+  --accent-warm: #f4c76a;
+  --checker-dark: #161616;
+  --checker-light: #2b2b2b;
+  --topbar-height: 6rem;
+  --mobile-nav-height: 3.6rem;
+  --mobile-header-height: 4rem;
+  --par-x: 0;
+  --par-y: 0;
+  --left-cut-width: clamp(18rem, 24vw, 24rem);
+  --right-cut-width: clamp(17rem, 22vw, 22rem);
+  --right-cut-bg-width: calc(var(--right-cut-width) + 7rem);
+  --right-content-inline-pad: clamp(1.1rem, 1.6vw, 1.8rem);
+  --right-content-safe-pad: clamp(0.45rem, 0.8vw, 0.9rem);
+  --content-left-gap: 4rem;
+  --content-inline-padding: clamp(2.25rem, 4.5vw, 4rem);
+  --chrome-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  // Layer order, bottom to top:
+  // body-bg < quartz-body < left-sidebar-bg < page-header-bg < right-sidebar-bg
+  // < left-sidebar < page-header actions < page-header content.
+  --layer-body-bg: 0;
+  --layer-body: 1;
+  --layer-left-sidebar-bg: 2;
+  --layer-page-header-bg: 3;
+  --layer-right-sidebar-bg: 4;
+  --layer-left-sidebar: 5;
+  --layer-right-sidebar: 5;
+  --layer-page-header-actions: 6;
+  --layer-page-header: 7;
+  --chrome-z: var(--layer-page-header);
+  --sidebar-z: var(--layer-left-sidebar);
+  --sidebar-toggle-z: var(--layer-page-header-actions);
+  --overlay-z: 1000;
+
+  --light: var(--bg-main);
+  --lightgray: #1b1b1b;
+  --gray: var(--text-muted);
+  --darkgray: var(--text-main);
+  --dark: #f1f1f1;
+  --secondary: var(--edge-hot);
+  --tertiary: var(--accent-warm);
+  --highlight: rgba(159, 220, 255, 0.12);
+  --textHighlight: rgba(244, 199, 106, 0.28);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg-main);
+}
+
+body {
+  color: var(--text-main);
+  background: var(--bg-main);
+}
+
+// App-style bottom navigation, mobile only (rendered by the frame); the mobile
+// media block turns it into a fixed bar.
+.mobile-nav {
+  display: none;
+}
+
+.body-bg {
+  position: fixed;
+  inset: -45%;
+  z-index: var(--layer-body-bg);
+  pointer-events: none;
+  transform: skewX(-12deg);
+  transform-origin: center;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: conic-gradient(
+    var(--checker-dark) 25%,
+    var(--checker-light) 0 50%,
+    var(--checker-dark) 0 75%,
+    var(--checker-light) 0
+  );
+  background-size: 12rem 12rem;
+  opacity: 0.5;
+  filter: blur(10px);
+}
+
+.body-bg::after {
+  content: "";
+  position: absolute;
+  inset: -1rem;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--edge-hot) 55%, transparent);
+  color: #ffffff;
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  max-width: 100%;
+}
+
+.page > #quartz-body {
+  position: relative;
+  min-height: 100vh;
+}
+
+.page > .body-bg {
+  z-index: var(--layer-body-bg);
+}
+
+.page > .body-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-body);
+  pointer-events: none;
+}
+
+.page > .left-sidebar-bg {
+  z-index: var(--layer-left-sidebar-bg);
+}
+
+.page > .page-header-bg {
+  z-index: var(--layer-page-header-bg);
+}
+
+.page > .right-sidebar-bg {
+  z-index: var(--layer-right-sidebar-bg);
+}
+
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--edge-hot);
+  outline-offset: 2px;
+}

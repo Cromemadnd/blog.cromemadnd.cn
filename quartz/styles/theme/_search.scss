@@ -1,0 +1,156 @@
+@use "sass:map";
+@use "../variables.scss" as *;
+
+// Search uses a native <dialog class="search-container"> opened via showModal()
+// so it always lives in the browser Top Layer above headers, sidebars, and
+// .mobile-nav without stacking-context z-index workarounds.
+.search {
+  position: relative;
+  color: var(--text-main);
+  pointer-events: auto;
+}
+
+.search button {
+  border-radius: 0;
+  border-color: transparent;
+  background: transparent;
+  pointer-events: auto;
+
+  &:hover {
+    background: transparent;
+    color: var(--secondary);
+  }
+}
+
+.search .search-button {
+  width: 2.2rem;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.search .search-button p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  color: var(--text-main);
+}
+
+.search > .search-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text-main);
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s var(--chrome-ease);
+}
+
+.search > .search-container::backdrop {
+  background: transparent;
+}
+
+.search > .search-container.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.search > .search-container > .search-space {
+  position: relative;
+  transform: translateY(0.9rem);
+  transform-origin: top center;
+  opacity: 0;
+  transition:
+    opacity 0.28s var(--chrome-ease),
+    transform 0.32s var(--chrome-ease);
+}
+
+.search > .search-container.active > .search-space {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.search > .search-container > .search-space > .search-layout > .results-container,
+.search > .search-container > .search-space > .search-layout > .preview-container {
+  position: relative;
+}
+
+@media all and (min-width: #{map.get($breakpoints, desktop)}) {
+  .search > .search-container > .search-space::before {
+    content: "";
+    position: absolute;
+    inset: -1rem -1.4rem;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(159, 220, 255, 0.045), transparent 40%), var(--bg-panel);
+    border: 1px solid var(--edge-line);
+    box-shadow: 0.3rem 0.2rem 0 rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+
+  .search > .search-container > .search-space > .search-bar,
+  .search > .search-container > .search-space > .search-layout,
+  .search > .search-container > .search-space > .ghost-text {
+    transform: none;
+  }
+
+  .search > .search-container > .search-space .result-card,
+  .search > .search-container > .search-space .tag-suggestions {
+    transform: skewX(12deg);
+    transform-origin: top left;
+  }
+
+  .search > .search-container > .search-space .preview-container {
+    scrollbar-width: none;
+  }
+
+  .search > .search-container > .search-space .preview-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .search > .search-container > .search-space .results-container {
+    box-sizing: border-box;
+    overflow-x: clip;
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+
+  // Opening/closing swings the popup into the -12deg sheared silhouette.
+  .search > .search-container > .search-space {
+    transform: translateY(0.8rem) skewX(0deg);
+    transform-origin: top center;
+    opacity: 0;
+    transition:
+      opacity 0.28s ease,
+      transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .search > .search-container.active > .search-space {
+    transform: translateY(0) skewX(-12deg);
+    opacity: 1;
+    transition:
+      opacity 0.22s ease,
+      transform 0.35s cubic-bezier(0.18, 0.9, 0.26, 1.08);
+  }
+
+  .search > .search-container {
+    transition: opacity 0.28s ease;
+  }
+
+  .search > .search-container.active {
+    transition: opacity 0.22s ease;
+  }
+}

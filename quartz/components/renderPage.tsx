@@ -361,12 +361,22 @@ export function renderDocument(
       <Head {...componentData} />
       <body data-slug={slug} data-basepath={basePath}>
         {frame.css && <style dangerouslySetInnerHTML={{ __html: frame.css }} />}
-        <div id="quartz-root" class="page" data-frame={frame.name}>
+        <div
+          id="quartz-root"
+          class="page"
+          data-frame={frame.name}
+          data-has-left={left.length > 0 ? "true" : "false"}
+          data-has-right={right.length > 0 ? "true" : "false"}
+        >
           <div class="body-bg" aria-hidden="true" />
           <div class="body-layer" aria-hidden="true" />
-          <div class="left-sidebar-bg" aria-hidden="true" />
-          <div class="page-header-bg" aria-hidden="true" />
-          <div class="right-sidebar-bg" aria-hidden="true" />
+          {frame.name === "default" && left.length > 0 && (
+            <div class="left-sidebar-bg" aria-hidden="true" />
+          )}
+          {frame.name === "default" && <div class="page-header-bg" aria-hidden="true" />}
+          {frame.name === "default" && right.length > 0 && (
+            <div class="right-sidebar-bg" aria-hidden="true" />
+          )}
           <Body {...componentData}>
             {[
               frame.render({
